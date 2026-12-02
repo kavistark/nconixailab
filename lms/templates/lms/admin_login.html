@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Login · Nconix AI Academy Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fa;--surf:#fff;--text:#121c36;--muted:#5d6a89;--line:#e0e5f1;--acc:#4f46e5;--acc2:#0ea5a4;--bad:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1122;--surf:#141c33;--text:#e8ecf8;--muted:#9ba7c6;--line:#243050;--acc:#818cf8;--acc2:#2dd4bf;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 16px/1.6 "Source Sans 3",system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+.wrap{width:100%;max-width:430px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 20px 50px #0f173014}
+.logo{display:flex;gap:12px;align-items:center;margin-bottom:20px;font:800 19px/1.1 "Bricolage Grotesque",sans-serif}
+.logo b{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0f1730,#4f46e5);display:grid;place-items:center;font-size:21px;color:#fff}
+.logo small{display:block;font:600 12px "Source Sans 3",sans-serif;color:var(--muted);margin-top:3px}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.55rem;margin:0 0 6px}
+.muted{color:var(--muted);margin:0 0 18px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 13px;width:100%}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{margin-top:20px;width:100%;background:var(--acc);color:#fff;border:0;border-radius:11px;padding:12px 20px;font:600 16px "Source Sans 3",sans-serif;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px #4f46e544}
+.err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);color:var(--bad);padding:10px 13px;border-radius:11px;font-size:14px;margin-bottom:14px}
+.foot{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
+.foot a{color:var(--acc);text-decoration:none;font-weight:600}
+.foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="logo"><b>A</b><span>Nconix<small>Admin Portal</small></span></div>
+    <h1>Administrator Sign In</h1>
+    <p class="muted">Manage student accounts, passwords, and learning progress.</p>
+    {% if error %}
+      <div class="err" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{% url 'admin_login' %}">
+      {% csrf_token %}
+      <label for="id_username">Admin Username</label>
+      <input id="id_username" name="username" type="text" value="{{ username }}" autocomplete="username" required autofocus>
+      <label for="id_password">Password</label>
+      <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Sign In to Admin Portal</button>
+    </form>
+  </div>
+  <div class="foot">
+    Are you a student? <a href="{% url 'student_login' %}">Go to Student Login</a>
+  </div>
+</div>
+</body>
+</html>

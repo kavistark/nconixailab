@@ -1,0 +1,227 @@
+{% extends "lms/admin_base.html" %}
+{% block title %}{{ profile.full_name }}{% endblock %}
+{% block nav_dash %}on{% endblock %}
+{% block heading %}Manage Student: {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<style>
+  .edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px
+  }
+
+  .edit-grid .full {
+    grid-column: 1/-1
+  }
+
+  @media (max-width:640px) {
+    .edit-grid {
+      grid-template-columns: 1fr
+    }
+  }
+</style>
+<div style="margin-top:10px">
+  <a class="btn g sm" href="{% url 'admin_dashboard' %}">← Back to all students</a>
+</div>
+
+<div class="row">
+  <div class="card stat" style="--c:{{ profile.avatar_color }}">
+    <div class="av" style="--c:{{ profile.avatar_color }}">{{ profile.full_name|slice:":2"|upper }}</div>
+    <div><b>{{ profile.lessons_completed_count }}/60</b><small>Lessons completed</small></div>
+  </div>
+  <div class="card stat" style="--c:#f59e0b"><i>⚡</i>
+    <div><b>{{ profile.xp }}</b><small>Total XP (Level {{ profile.level }})</small></div>
+  </div>
+  <div class="card stat" style="--c:#0ea5a4"><i>🎯</i>
+    <div><b>{{ profile.quiz_average }}%</b><small>Quiz average</small></div>
+  </div>
+  <div class="card stat" style="--c:{% if student.is_active %}#16a34a{% else %}#dc2626{% endif %}">
+    <i>{% if student.is_active %}✅{% else %}⛔{% endif %}</i>
+    <div><b>{% if student.is_active %}Active{% else %}Inactive{% endif %}</b><small>@{{ student.username }}</small>
+    </div>
+  </div>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <h3 style="margin-bottom:8px">Edit Student Account</h3>
+    {% if form.errors %}
+    <div class="errlist">
+      {% for field, errs in form.errors.items %}
+      <div><strong>{{ field }}:</strong> {{ errs|join:", " }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'admin_student_detail' student.id %}">
+      {% csrf_token %}
+      <div class="edit-grid">
+        <div>
+          <label for="id_full_name" style="margin-top:0">Full name</label>
+          {{ form.full_name }}
+        </div>
+        <div>
+          <label for="id_email" style="margin-top:0">Email</label>
+          {{ form.email }}
+        </div>
+        <div>
+          <label for="id_goal_text" style="margin-top:0">Learning goal</label>
+          {{ form.goal_text }}
+        </div>
+        <div>
+          <label for="id_daily_goal" style="margin-top:0">Daily goal</label>
+          {{ form.daily_goal }}
+        </div>
+        <div>
+          <label for="id_avatar_color" style="margin-top:0">Avatar color</label>
+          {{ form.avatar_color }}
+        </div>
+        <div>
+          <label for="id_new_password" style="margin-top:0">Reset password (optional)</label>
+          {{ form.new_password }}
+        </div>
+        <div class="full">
+          <label for="id_bio" style="margin-top:0">Bio</label>
+          {{ form.bio }}
+        </div>
+        <div class="full">
+          <label style="display:flex;align-items:center;gap:8px;margin:2px 0 0">
+            {{ form.is_active }} <span>Account active (can sign in)</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;justify-content:flex-end">
+        <button class="btn" type="submit">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <h3 style="margin-bottom:12px">Phase Progress</h3>
+      {% for ph in phase_progress %}
+      <div style="margin-bottom:10px">
+        <strong>{{ ph.name }}</strong>
+        <span class="muted">{{ ph.completed }}/{{ ph.total }}</span>
+        <div class="bar" style="--c:{{ ph.color }}"><span style="width:{{ ph.pct }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px">Recent Activity</h3>
+      {% if profile.activity_log %}
+      <ul style="list-style:none;margin:0;padding:0">
+        {% for item in profile.activity_log %}
+        <li style="padding:7px 0;border-top:1px solid var(--line);font-size:14px">{{ item.m }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted" style="margin:0">No activity recorded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px">Account Actions</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <form method="post" action="{% url 'admin_reset_student_progress' student.id %}"
+          onsubmit="return confirm('Reset all XP and lesson progress for {{ profile.full_name|escapejs }}?');">
+          {% csrf_token %}
+          <button class="btn g sm" type="submit">Reset Progress</button>
+        </form>
+        <form method="post" action="{% url 'admin_delete_student' student.id %}"
+          onsubmit="return confirm('Permanently delete student {{ profile.full_name|escapejs }}?');">
+          {% csrf_token %}
+          <button class="btn d sm" type="submit">Delete Student</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <div>
+      <h3 style="margin-bottom:4px">Lesson Access Control (Lock / Unlock)</h3>
+      <span class="muted">{{ locked_count }} of 60 lessons currently locked for {{ profile.full_name }}</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="unlock_all">
+        <button class="btn g sm" type="submit">🔓 Unlock All 60</button>
+      </form>
+      <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="lock_all_except_first">
+        <button class="btn g sm" type="submit">🔒 Lock 02–60</button>
+      </form>
+      <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+        {% csrf_token %}
+        <input type="hidden" name="mode" value="lock_all">
+        <button class="btn d sm" type="submit">🔒 Lock All 60</button>
+      </form>
+    </div>
+  </div>
+
+  {% for ph in lesson_locks_by_phase %}
+  <details style="border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden" {% if forloop.first %}open{% endif %}>
+    <summary
+      style="cursor:pointer;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;border-left:5px solid {{ ph.color }};background:var(--bg)">
+      <span>{{ ph.name }}</span>
+      <span class="muted" style="font-size:13px">Click to expand</span>
+    </summary>
+    <div style="padding:10px 14px">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+          {% csrf_token %}
+          <input type="hidden" name="mode" value="phase_unlock">
+          <input type="hidden" name="phase_index" value="{{ ph.index }}">
+          <button class="btn g sm" type="submit">🔓 Unlock Phase</button>
+        </form>
+        <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+          {% csrf_token %}
+          <input type="hidden" name="mode" value="phase_lock">
+          <input type="hidden" name="phase_index" value="{{ ph.index }}">
+          <button class="btn g sm" type="submit">🔒 Lock Phase</button>
+        </form>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <tbody>
+            {% for ls in ph.lessons %}
+            <tr>
+              <td style="width:65px"><code>#{{ ls.id|stringformat:"02d" }}</code></td>
+              <td>{{ ls.title }}</td>
+              <td style="width:140px">
+                {% if ls.is_done %}<span class="pill ok">Done</span>{% endif %}
+                {% if ls.quiz_score != None %}<span class="pill ok">{{ ls.quiz_score }}%</span>{% endif %}
+              </td>
+              <td style="width:120px">
+                {% if ls.is_locked %}
+                <span class="pill no">🔒 Locked</span>
+                {% else %}
+                <span class="pill ok">🔓 Unlocked</span>
+                {% endif %}
+              </td>
+              <td style="width:120px;text-align:right">
+                <form method="post" action="{% url 'admin_toggle_lesson_lock' student.id %}" style="margin:0">
+                  {% csrf_token %}
+                  <input type="hidden" name="mode" value="single">
+                  <input type="hidden" name="lesson_id" value="{{ ls.id }}">
+                  <button class="btn g sm" type="submit">
+                    {% if ls.is_locked %}Unlock{% else %}Lock{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

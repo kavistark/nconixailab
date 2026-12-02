@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Admin Portal{% endblock %} · Nconix AI Academy Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;--surf:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --acc:#4f46e5;--acc2:#0ea5a4;--ok:#16a34a;--bad:#dc2626;
+  --hd:rgba(244,246,251,.88);--nav:#0b1120;
+  --shadow:0 1px 3px rgba(15,23,42,.04),0 10px 28px -8px rgba(15,23,42,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#070b16;--surf:#11182c;--text:#f1f5f9;--muted:#94a3b8;--line:#1e293b;
+    --acc:#818cf8;--acc2:#2dd4bf;--hd:rgba(7,11,22,.88);--nav:#050811;
+    --shadow:0 4px 20px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#070b16;--surf:#11182c;--text:#f1f5f9;--muted:#94a3b8;--line:#1e293b;
+  --acc:#818cf8;--acc2:#2dd4bf;--hd:rgba(7,11,22,.88);--nav:#050811;
+  --shadow:0 4px 20px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 14.5px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.18;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{
+  font:inherit;color:var(--text);background:var(--bg);
+  border:1.5px solid var(--line);border-radius:9px;padding:8px 11px;width:100%;font-size:14px;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,70,229,.14);background:var(--surf);
+}
+input[type="checkbox"]{width:auto;accent-color:var(--acc)}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+nav{
+  position:sticky;top:0;height:100vh;background:var(--nav);color:#e2e8f0;
+  padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,.06);
+}
+.logo{display:flex;gap:10px;align-items:center;padding:2px 6px 14px;font:800 16px/1.1 "Bricolage Grotesque",sans-serif}
+.logo b{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,#6366f1,#14b8a6);
+  display:grid;place-items:center;font-size:17px;color:#fff;
+  box-shadow:0 6px 14px rgba(99,102,241,.35);
+}
+.logo small{display:block;font:600 10.5px "Source Sans 3",sans-serif;opacity:.65;margin-top:2px;letter-spacing:.03em;text-transform:uppercase}
+.nav-lbl{font:600 10.5px "Source Sans 3",sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.45;margin:8px 8px 3px}
+.nv{
+  display:flex;gap:9px;align-items:center;text-decoration:none;
+  padding:8px 10px;border-radius:9px;font-weight:500;font-size:14px;
+  transition:background .18s,transform .18s,color .18s;
+}
+.nv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8;flex:none}
+.nv:hover{background:rgba(255,255,255,.08);transform:translateX(2px)}
+.nv.on{background:linear-gradient(90deg,#4f46e5,rgba(79,70,229,.78));color:#fff;font-weight:600;box-shadow:0 5px 14px rgba(79,70,229,.3)}
+.nv.on svg{opacity:1}
+.nav-user{
+  margin-top:auto;display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);font-size:13px;
+}
+.nav-user .badge-av{
+  width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#4f46e5,#0ea5a4);
+  display:grid;place-items:center;font:800 13px "Bricolage Grotesque",sans-serif;color:#fff;flex:none;
+}
+main{padding:0 clamp(14px,3vw,32px) 44px;min-width:0}
+.adm-wrap{max-width:1120px;margin:0 auto}
+.top{
+  position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center;
+  padding:10px 0;background:var(--hd);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);max-width:1120px;margin:0 auto 10px;
+}
+.adm-backdrop{display:none}
+.top h2{flex:1;font-size:1.3rem;font-weight:800}
+#mb{display:none}
+.ib{
+  border:1px solid var(--line);background:var(--surf);border-radius:9px;
+  width:34px;height:34px;display:grid;place-items:center;transition:border-color .15s;
+}
+.ib:hover{border-color:var(--acc)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+  background:linear-gradient(135deg,var(--acc),#6366f1);color:#fff;border:0;
+  border-radius:9px;padding:8px 14px;font-weight:600;font-size:13.5px;
+  transition:transform .15s,box-shadow .2s,filter .15s;
+  box-shadow:0 5px 14px -4px rgba(79,70,229,.35);
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 8px 18px -4px rgba(79,70,229,.45)}
+.btn.g{background:var(--surf);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.g:hover{border-color:var(--acc);box-shadow:0 4px 10px rgba(15,23,42,.06)}
+.btn.d{background:none;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent);box-shadow:none}
+.btn.d:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-top:12px}
+.card{
+  background:var(--surf);border:1px solid var(--line);border-radius:14px;
+  padding:15px 16px;min-width:0;box-shadow:var(--shadow);
+}
+.card h3{font-size:1rem}
+.stat{display:flex;gap:12px;align-items:center}
+.stat i{
+  width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  font-style:normal;font-size:19px;background:color-mix(in srgb,var(--c) 15%,transparent);flex:none;
+}
+.stat b{font:800 1.4rem "Bricolage Grotesque",sans-serif;display:block;line-height:1.05}
+.stat small,.muted{color:var(--muted);font-size:13px}
+.msg{
+  padding:10px 14px;border-radius:10px;margin-top:12px;
+  background:color-mix(in srgb,var(--ok) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);
+  color:var(--ok);font-weight:600;font-size:13.5px;
+}
+.errlist{
+  padding:10px 12px;border-radius:10px;
+  background:color-mix(in srgb,var(--bad) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);
+  color:var(--bad);font-size:13.5px;margin-bottom:12px;
+}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+th{border-top:0;color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding-bottom:8px}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--acc) 4%,transparent)}
+code{background:var(--bg);border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:12.5px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px "Bricolage Grotesque",sans-serif;flex:none;background:var(--c)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.no{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar span{display:block;height:100%;background:var(--c);border-radius:9px}
+@media (max-width:1080px){
+  .app{grid-template-columns:228px 1fr}
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{display:block}
+  nav{position:fixed;z-index:60;top:0;bottom:0;left:0;width:min(84vw,290px);transform:translateX(-105%);transition:transform .28s}
+  nav.open{transform:none;box-shadow:12px 0 40px rgba(0,0,0,.4)}
+  .adm-backdrop{display:none;position:fixed;inset:0;background:rgba(5,10,24,.55);z-index:55;backdrop-filter:blur(2px)}
+  .adm-backdrop.on{display:block}
+  #mb{display:grid}
+  main{overflow-x:hidden}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:560px){
+  main{padding:0 12px 36px}
+  .card{padding:13px}
+  .top{gap:8px}.top h2{font-size:1.08rem}
+  .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (max-width:380px){
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="adm-backdrop" id="admBg"></div>
+  <nav id="admNav">
+    <div class="logo"><b>A</b><span>Nconix<small>Admin Portal</small></span></div>
+    <div class="nav-lbl">Management</div>
+    <a class="nv {% block nav_dash %}{% endblock %}" href="{% url 'admin_dashboard' %}">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Admin Dashboard
+    </a>
+    <a class="nv {% block nav_lessons %}{% endblock %}" href="{% url 'admin_lessons' %}">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Syllabus (60 Lessons)
+    </a>
+    <a class="nv {% block nav_create %}{% endblock %}" href="{% url 'admin_create_student' %}">
+      <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+      Create Student
+    </a>
+    <div class="nav-lbl">Workspace</div>
+    <a class="nv" href="{% url 'student_portal' %}">
+      <svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      Preview Student Portal
+    </a>
+    <a class="nv" href="/admin/">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Django Admin
+    </a>
+    <div class="nav-user">
+      <div class="badge-av">{{ request.user.username|slice:":2"|upper }}</div>
+      <div>
+        <strong>{{ request.user.username }}</strong><br>
+        <span style="font-size:12px;color:#94a3b8">Administrator</span>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <div class="top">
+      <button class="ib" id="mb" aria-label="Open menu">☰</button>
+      <h2>{% block heading %}Admin Portal{% endblock %}</h2>
+      <button class="ib" id="th" aria-label="Toggle theme">◐</button>
+      <form method="post" action="{% url 'logout' %}" style="margin:0">
+        {% csrf_token %}
+        <button class="btn g sm" type="submit">Log out</button>
+      </form>
+    </div>
+    {% if messages %}
+      {% for m in messages %}
+        <div class="msg adm-wrap">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    <div class="adm-wrap">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+<script>
+(function(){
+  function bindThemeAndMenu(){
+    var th=document.getElementById("th"),mb=document.getElementById("mb"),nav=document.getElementById("admNav"),bg=document.getElementById("admBg");
+    if(th){th.onclick=function(){var r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"}}
+    if(mb&&nav){mb.onclick=function(){nav.classList.toggle("open");if(bg)bg.classList.toggle("on",nav.classList.contains("open"))}}
+    if(bg&&nav){bg.onclick=function(){nav.classList.remove("open");bg.classList.remove("on")}}
+  }
+  bindThemeAndMenu();
+
+  function runMainScripts(mainEl){
+    mainEl.querySelectorAll("script").forEach(function(old){
+      var s=document.createElement("script");
+      if(old.src){s.src=old.src}else{s.textContent=old.textContent}
+      old.replaceWith(s);
+    });
+  }
+
+  function swapMain(html, finalUrl, push){
+    var doc=new DOMParser().parseFromString(html,"text/html");
+    var newMain=doc.querySelector("main"),curMain=document.querySelector("main");
+    if(!newMain||!curMain){location.href=finalUrl;return}
+    curMain.innerHTML=newMain.innerHTML;
+    document.title=doc.title||document.title;
+    var newLinks=doc.querySelectorAll("#admNav .nv"),curLinks=document.querySelectorAll("#admNav .nv");
+    curLinks.forEach(function(el,idx){
+      if(newLinks[idx])el.classList.toggle("on",newLinks[idx].classList.contains("on"));
+    });
+    if(push&&finalUrl!==location.href)history.pushState({url:finalUrl},"",finalUrl);
+    var nav=document.getElementById("admNav"),bg=document.getElementById("admBg");
+    if(nav)nav.classList.remove("open");
+    if(bg)bg.classList.remove("on");
+    bindThemeAndMenu();
+    runMainScripts(curMain);
+    window.scrollTo(0,0);
+  }
+
+  function loadMain(url, push){
+    var curMain=document.querySelector("main");
+    if(curMain)curMain.style.opacity="0.65";
+    fetch(url,{credentials:"same-origin"})
+      .then(function(r){
+        if(!r.ok&&r.status>=500)throw new Error("Server error");
+        var u=new URL(r.url,location.origin);
+        if(!u.pathname.startsWith("/admin-portal/")||u.pathname==="/admin-portal/login/"){
+          location.href=r.url;return null;
+        }
+        return r.text().then(function(t){return{html:t,url:r.url}});
+      })
+      .then(function(res){
+        if(curMain)curMain.style.opacity="1";
+        if(res)swapMain(res.html,res.url,push);
+      })
+      .catch(function(){location.href=url});
+  }
+
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("a");
+    if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank"||a.hasAttribute("download"))return;
+    var u=new URL(a.href,location.origin);
+    if(u.origin===location.origin&&u.pathname.startsWith("/admin-portal/")&&u.pathname!=="/admin-portal/login/"){
+      e.preventDefault();
+      loadMain(u.href,true);
+    }
+  });
+
+  document.addEventListener("submit",function(e){
+    var form=e.target;
+    if(!(form instanceof HTMLFormElement))return;
+    var u=new URL(form.action||location.href,location.origin);
+    if(u.origin!==location.origin||!u.pathname.startsWith("/admin-portal/")||u.pathname==="/admin-portal/login/")return;
+    if(e.defaultPrevented)return;
+    e.preventDefault();
+    var method=(form.method||"get").toLowerCase();
+    if(method==="get"){
+      var params=new URLSearchParams(new FormData(form)).toString();
+      loadMain(u.pathname+(params?"?"+params:""),true);
+      return;
+    }
+    var curMain=document.querySelector("main");
+    if(curMain)curMain.style.opacity="0.65";
+    fetch(u.href,{method:"POST",body:new FormData(form),credentials:"same-origin"})
+      .then(function(r){
+        var ru=new URL(r.url,location.origin);
+        if(!ru.pathname.startsWith("/admin-portal/")||ru.pathname==="/admin-portal/login/"){
+          location.href=r.url;return null;
+        }
+        return r.text().then(function(t){return{html:t,url:r.url}});
+      })
+      .then(function(res){
+        if(curMain)curMain.style.opacity="1";
+        if(res)swapMain(res.html,res.url,res.url!==location.href);
+      })
+      .catch(function(){form.submit()});
+  });
+
+  window.addEventListener("popstate",function(){
+    if(location.pathname.startsWith("/admin-portal/"))loadMain(location.href,false);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{% extends "lms/admin_base.html" %}
+{% block title %}Students Overview{% endblock %}
+{% block nav_dash %}on{% endblock %}
+{% block heading %}Students Overview{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="card stat" style="--c:#4f46e5"><i>👥</i><div><b>{{ total_students }}</b><small>Total students</small></div></div>
+  <div class="card stat" style="--c:#16a34a"><i>✅</i><div><b>{{ active_students }}</b><small>Active accounts</small></div></div>
+  <div class="card stat" style="--c:#0ea5a4"><i>📘</i><div><b>{{ total_lessons }}</b><small>Lessons completed</small></div></div>
+  <div class="card stat" style="--c:#f59e0b"><i>⚡</i><div><b>{{ total_xp }}</b><small>Total XP earned</small></div></div>
+  <div class="card stat" style="--c:#8b5cf6"><i>🎯</i><div><b>{{ avg_quiz }}%</b><small>Avg quiz score</small></div></div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px">
+    <form method="get" action="{% url 'admin_dashboard' %}" style="display:flex;gap:8px;flex:1 1 260px;max-width:440px">
+      <input type="search" name="q" value="{{ query }}" placeholder="Search by name, username, or email…">
+      <button class="btn g sm" type="submit" style="flex:none">Search</button>
+    </form>
+    <a class="btn" href="{% url 'admin_create_student' %}" style="flex:none">+ Create Student</a>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Username</th>
+          <th>Progress</th>
+          <th>XP / Level</th>
+          <th>Quiz Avg</th>
+          <th>Status</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in students %}
+        <tr>
+          <td>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="av" style="--c:{{ row.profile.avatar_color }}">{{ row.profile.full_name|slice:":2"|upper }}</div>
+              <div>
+                <strong>{{ row.profile.full_name }}</strong><br>
+                <small class="muted">{{ row.user.email|default:"No email" }}</small>
+              </div>
+            </div>
+          </td>
+          <td><code>{{ row.user.username }}</code></td>
+          <td>{{ row.profile.lessons_completed_count }}/60</td>
+          <td>{{ row.profile.xp }} XP · Lv {{ row.profile.level }}</td>
+          <td>{{ row.profile.quiz_average }}%</td>
+          <td>
+            {% if row.user.is_active %}
+              <span class="pill ok">Active</span>
+            {% else %}
+              <span class="pill no">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+              <a class="btn g sm" href="{% url 'admin_student_detail' row.user.id %}">Manage</a>
+              <form method="post" action="{% url 'admin_toggle_student_active' row.user.id %}" style="margin:0">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'admin_dashboard' %}">
+                <button class="btn g sm" type="submit">
+                  {% if row.user.is_active %}Disable{% else %}Enable{% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="muted" style="text-align:center;padding:28px">
+            No students found. Click <strong>+ Create Student</strong> to add your first learner.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

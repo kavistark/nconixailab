@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign In · Nconix AI Academy Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;--surf:#ffffff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --acc:#4f46e5;--acc-hover:#4338ca;--acc2:#0ea5a4;--bad:#dc2626;
+  --shadow:0 24px 60px -12px rgba(15,23,42,.12),0 4px 16px -4px rgba(15,23,42,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#070b16;--surf:#11182c;--text:#f1f5f9;--muted:#94a3b8;--line:#1e293b;
+    --acc:#6366f1;--acc-hover:#818cf8;--acc2:#2dd4bf;
+    --shadow:0 24px 60px -12px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+  font:400 16px/1.6 "Source Sans 3",system-ui,sans-serif;
+  display:grid;place-items:center;padding:24px;
+  background-image:
+    radial-gradient(at 15% 15%, rgba(79,70,229,.12) 0px, transparent 50%),
+    radial-gradient(at 85% 85%, rgba(14,165,164,.12) 0px, transparent 50%);
+}
+.shell{
+  width:100%;max-width:940px;display:grid;grid-template-columns:1.05fr 1fr;
+  background:var(--surf);border:1px solid var(--line);border-radius:24px;
+  overflow:hidden;box-shadow:var(--shadow);animation:rise .5s cubic-bezier(.16,1,.3,1);
+}
+.brand-panel{
+  background:linear-gradient(145deg,#1e1b4b 0%,#312e81 48%,#0f766e 100%);
+  color:#fff;padding:42px 38px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.brand-panel::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);
+  background-size:22px 22px;opacity:.45;pointer-events:none;
+}
+.brand-panel::after{
+  content:"";position:absolute;right:-80px;bottom:-80px;width:260px;height:260px;
+  border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.35),transparent 70%);
+  pointer-events:none;
+}
+.logo{display:flex;gap:12px;align-items:center;font:800 20px/1.1 "Bricolage Grotesque",sans-serif;position:relative;z-index:1}
+.logo b{
+  width:44px;height:44px;border-radius:13px;
+  background:linear-gradient(135deg,#818cf8,#2dd4bf);
+  display:grid;place-items:center;font-size:21px;color:#fff;
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.logo small{display:block;font:600 12px "Source Sans 3",sans-serif;opacity:.8;margin-top:3px;letter-spacing:.02em}
+.hero-copy{position:relative;z-index:1;margin:32px 0}
+.hero-copy h2{font-family:"Bricolage Grotesque",sans-serif;font-size:2rem;line-height:1.15;margin:0 0 12px;font-weight:800}
+.hero-copy p{margin:0;opacity:.88;font-size:15.5px;max-width:34ch}
+.pillars{display:grid;gap:10px;position:relative;z-index:1}
+.pillar{
+  display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+  font-size:14px;font-weight:500;backdrop-filter:blur(6px);
+}
+.pillar span{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.form-panel{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
+.form-panel h1{font-family:"Bricolage Grotesque",sans-serif;font-size:1.75rem;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.muted{color:var(--muted);margin:0 0 22px;font-size:15px}
+label{display:block;font-weight:600;font-size:13.5px;margin:16px 0 6px;color:var(--text)}
+.input-wrap{position:relative}
+input{
+  font:inherit;color:var(--text);background:var(--bg);
+  border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(79,70,229,.14);background:var(--surf)}
+.pw-toggle{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:0;color:var(--muted);font-size:13px;font-weight:600;
+  padding:4px 8px;border-radius:7px;cursor:pointer;
+}
+.pw-toggle:hover{color:var(--text);background:rgba(100,116,139,.1)}
+.btn{
+  margin-top:24px;width:100%;background:linear-gradient(135deg,var(--acc),#6366f1);
+  color:#fff;border:0;border-radius:12px;padding:13px 20px;
+  font:600 16px "Source Sans 3",sans-serif;cursor:pointer;
+  transition:transform .15s,box-shadow .2s,filter .15s;
+  box-shadow:0 10px 22px -6px rgba(79,70,229,.45);
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 14px 28px -6px rgba(79,70,229,.55)}
+.btn:active{transform:translateY(0)}
+.err{
+  background:color-mix(in srgb,var(--bad) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);
+  color:var(--bad);padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;margin-bottom:14px;
+}
+.mobile-logo{display:none;margin-bottom:20px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:780px){
+  .shell{grid-template-columns:1fr;max-width:440px}
+  .brand-panel{display:none}
+  .mobile-logo{display:flex}
+  .form-panel{padding:32px 26px}
+}
+@media (max-width:440px){
+  body{padding:14px}
+  .form-panel{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brand-panel">
+    <div class="logo"><b>N</b><span>Nconix<small>AI Academy Lab</small></span></div>
+    <div class="hero-copy">
+      <h2>Master AI Engineering, Step by Step.</h2>
+      <p>Interactive lessons, live workflow animations, recorded instructor sessions, and graded assessments across 6 structured phases.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><span>📘</span> 60 Structured Lessons · Beginner to AI Agents</div>
+      <div class="pillar"><span>🎥</span> Recorded Sessions &amp; Live Concept Demos</div>
+      <div class="pillar"><span>🎯</span> Tracked XP, Streaks &amp; Lesson Tests</div>
+    </div>
+  </aside>
+
+  <section class="form-panel">
+    <div class="logo mobile-logo"><b>N</b><span>Nconix<small style="color:var(--muted)">AI Academy Lab</small></span></div>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in with your student or administrator account.</p>
+    {% if error %}
+      <div class="err" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{% url 'student_login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="id_username">Username</label>
+      <input id="id_username" name="username" type="text" value="{{ username }}" placeholder="Enter your username" autocomplete="username" required autofocus>
+
+      <label for="id_password">Password</label>
+      <div class="input-wrap">
+        <input id="id_password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:64px">
+        <button type="button" class="pw-toggle" id="pwBtn" aria-label="Toggle password visibility">Show</button>
+      </div>
+
+      <button class="btn" type="submit">Sign In</button>
+    </form>
+  </section>
+</div>
+<script>
+document.getElementById("pwBtn").onclick=function(){
+  var p=document.getElementById("id_password");
+  var show=p.type==="password";
+  p.type=show?"text":"password";
+  this.textContent=show?"Hide":"Show";
+};
+</script>
+</body>
+</html>

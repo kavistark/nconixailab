@@ -1,0 +1,52 @@
+{% extends "lms/admin_base.html" %}
+{% block title %}Syllabus{% endblock %}
+{% block nav_lessons %}on{% endblock %}
+{% block heading %}Syllabus · Lessons, Recordings &amp; Tests{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="card stat" style="--c:#4f46e5"><i>📚</i><div><b>{{ total_lessons }}</b><small>Total lessons</small></div></div>
+  <div class="card stat" style="--c:#0ea5a4"><i>🎥</i><div><b>{{ recordings_count }}</b><small>Recordings uploaded</small></div></div>
+</div>
+
+{% for ph in phases %}
+<div class="card" style="margin-top:16px;border-left:5px solid {{ ph.color }}">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <h3>{{ ph.name }}</h3>
+    <span class="muted">{{ ph.level }}</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:70px">Lesson</th>
+          <th>Title</th>
+          <th>Recording Session</th>
+          <th>Test Questions</th>
+          <th style="width:160px">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ls in ph.lessons %}
+        <tr>
+          <td><code>#{{ ls.id|stringformat:"02d" }}</code></td>
+          <td><strong>{{ ls.title }}</strong></td>
+          <td>
+            {% if ls.has_recording %}
+              <span class="pill ok">Ready{% if ls.duration %} · {{ ls.duration }}{% endif %}</span>
+            {% else %}
+              <span class="pill no">Not added</span>
+            {% endif %}
+          </td>
+          <td>{{ ls.question_count }} questions</td>
+          <td>
+            <a class="btn g sm" href="{% url 'admin_lesson_detail' ls.id %}">Edit Recording &amp; Test</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
